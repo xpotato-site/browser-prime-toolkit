@@ -202,3 +202,17 @@ test('one named icon copy control belongs to the equation, with separate result 
  const status=f.find(n=>(n.attrs['class']??'').includes('bt-copy-status'));assert.equal(status.attrs.role,'status');assert.match(status.textContent,/コピーしました/);assert.equal(status.hidden,false);
  f.input.value='64';f.form.fire('submit');await settle();assert.equal(status.hidden,true);
 });
+
+test('a delayed clipboard failure announces manual copy without moving the user back to the result',async t=>{
+ const f=await setup();t.after(()=>f.app.dispose());
+ let reject;
+ f.doc.defaultView.navigator.clipboard={writeText:()=>new Promise((_,fail)=>{reject=fail;})};
+ f.input.value='32';f.form.fire('submit');await settle();
+ const copy=f.action('copy'),body=f.find(n=>n.attrs['class']==='bt-result-body');
+ copy.focus();copy.fire('click');
+ f.input.focus();
+ reject(Error('clipboard denied'));await settle();
+ assert.equal(f.doc.activeElement,f.input);
+ assert.notEqual(f.doc.selected,body);
+ assert.match(f.find(n=>n.attrs['class']?.split(' ').includes('bt-copy-status')).textContent,/選択して手動でコピー/);
+});
