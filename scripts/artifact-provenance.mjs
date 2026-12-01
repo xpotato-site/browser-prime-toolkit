@@ -64,7 +64,7 @@ export function createArtifactProvenance({sourceRevision,nodeVersion,inputs,file
  for(const path of sourceOffer){localPath(path);if(!files.has(path))throw Error('Source offer file missing');}
  for(const path of inputs.keys())if(!used.has(path))throw Error('Unused input: '+path);
  return{schemaVersion:1,purpose:'site-release-provenance',
-  source:{repository:'https://github.com/Xpotato1024/browser-prime-toolkit',revision:sourceRevision,revisionRole:'repository-head-context',cleanTree:'not-asserted'},
+  source:{repository:'https://github.com/xpotato-site/browser-prime-toolkit',revision:sourceRevision,revisionRole:'repository-head-context',cleanTree:'not-asserted'},
   toolchain:{node:nodeVersion},recipes:recipeEntries,outputs,sourceOffer:sorted(sourceOffer),
   limits:{internalWasmInspected:false,cleanRebuildCompared:false,authenticityVerified:false,securityVerdict:'not-assessed'}};
 }

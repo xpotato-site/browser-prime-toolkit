@@ -106,7 +106,23 @@ export function mountSiteFactorizer(root,{hints={hardwareConcurrency:globalThis.
  const inputEdited=()=>{copyGeneration++;inputError.hidden=true;input.setAttribute('aria-invalid','false');updateGuidance();updateDraft();const state=session.getState();if(['ready','result'].includes(state.phase)||state.phase==='invalid'&&state.errorField==='input')progressView.update(null,{phase:'ready'});};
  listen(input,'input',()=>{if(!busy)inputEdited();});
  sampleButtons.forEach((button,i)=>listen(button,'click',()=>{if(!busy&&samplesModal.isOpen()){input.value=sampleInputs[i].value;inputEdited();samplesModal.close('select',start);start.scrollIntoView({block:'nearest',behavior:'instant'});}}));
- listen(copy,'click',async()=>{if(!currentCopy)return;const generation=++copyGeneration,text=currentCopy;let clipboard;try{clipboard=doc.defaultView?.navigator?.clipboard;}catch{}const ok=await copyResult(text,clipboard);if(disposed||generation!==copyGeneration)return;copyStatus.hidden=false;if(ok)copyStatus.textContent='この結果と計算状態をコピーしました。';else{proof.open=!proof.hidden;resultBody.focus({preventScroll:true});const selection=doc.defaultView?.getSelection?.();if(selection&&doc.createRange){const range=doc.createRange();range.selectNodeContents(resultBody);selection.removeAllRanges();selection.addRange(range);copyStatus.textContent='自動コピーを利用できません。選択した結果本文を手動でコピーしてください。';}else copyStatus.textContent='自動コピーを利用できません。結果本文を長押し、または選択して手動でコピーしてください。';}});
+ listen(copy,'click',async()=>{
+  if(!currentCopy)return;
+  const generation=++copyGeneration,text=currentCopy,focusAtStart=doc.activeElement;
+  let clipboard;try{clipboard=doc.defaultView?.navigator?.clipboard;}catch{}
+  const ok=await copyResult(text,clipboard);
+  if(disposed||generation!==copyGeneration)return;
+  copyStatus.hidden=false;
+  if(ok){copyStatus.textContent='この結果と計算状態をコピーしました。';return;}
+  copyStatus.textContent='自動コピーを利用できません。結果本文を長押し、または選択して手動でコピーしてください。';
+  if(doc.activeElement!==focusAtStart)return;
+  proof.open=!proof.hidden;resultBody.focus({preventScroll:true});
+  const selection=doc.defaultView?.getSelection?.();
+  if(selection&&doc.createRange){
+   const range=doc.createRange();range.selectNodeContents(resultBody);selection.removeAllRanges();selection.addRange(range);
+   copyStatus.textContent='自動コピーを利用できません。選択した結果本文を手動でコピーしてください。';
+  }
+ });
  listen(cancel,'click',()=>session.cancel());listen(retry,'click',()=>{const restore=doc.activeElement===retry;void prepare().then(()=>{if(restore&&!disposed)(prepared?start:retry).focus({preventScroll:true});});});
 
  listen(sampleSummary,'click',()=>{if(!busy&&!modalOpen()){copyGeneration++;if(!samplesModal.show(sampleSummary,sampleTitle))status.textContent='このブラウザでは入力例を開けません。';}});listen(sampleClose,'click',()=>samplesModal.close());listen(settingsSummary,'click',()=>openSettings());listen(settingsClose,'click',()=>settingsModal.close());listen(settingsCancel,'click',()=>settingsModal.close());
